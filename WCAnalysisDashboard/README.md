@@ -21,3 +21,7 @@ The dashboards attempts to display and visualize performance in the following ar
 
 ## **Shiny App**
 As part of the project, I have developed a Shiny App for the dashboard. The current version of the app only includes match analysis and team analysis while player analysis is currently being worked on. You may view the app here: https://01a16630-19cd-64fa-4007-96688188158b.share.connect.posit.cloud/
+
+
+## **AI Acknowledgment**
+Please note that this project has used generative AI to assist in creating the UI for the shiny app along with incorporating shiny's interactive features into methods that create tables and or visualizations for the final dashboard. All data and code used to make the visualizations were drafted up before the creation of the dashboard (please refer to the Jupyter notebook to see original work before incorporated into the app). 
