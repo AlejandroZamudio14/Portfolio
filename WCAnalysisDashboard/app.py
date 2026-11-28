@@ -88,14 +88,14 @@ team_colors = dict(
     )
 )
 
-# X coordinates: depth of each formation line
+
 xCords = {
     "3": [25, 40, 55],
     "4": [22, 33, 44, 55],
     "5": [22, 30, 38, 46, 55]
 }
 
-# Y coordinates: vertical placement of players within each line
+
 yCords = {
     "1": [40],
     "2": [55, 25],
@@ -104,7 +104,7 @@ yCords = {
     "5": [70, 55, 40, 25, 10]
 }
 
-# StatsBomb position ID -> vertical ordering within a line
+
 pitch_order = {
     1: 1,   # Goalkeeper
 
@@ -139,20 +139,15 @@ pitch_order = {
     25: 3   # Secondary Striker
 }
 
-team_finishes = {
-    # Champions and medal positions
+team_finishes = {    
     "Argentina": "Champions",
     "France": "Runner-up",
     "Croatia": "3rd Place",
     "Morocco": "4th Place",
-
-    # Quarter-final exits
     "Netherlands": "Quarter-finals",
     "Brazil": "Quarter-finals",
     "England": "Quarter-finals",
     "Portugal": "Quarter-finals",
-
-    # Round of 16 exits
     "United States": "Round of 16",
     "Senegal": "Round of 16",
     "Australia": "Round of 16",
@@ -161,8 +156,6 @@ team_finishes = {
     "Spain": "Round of 16",
     "Switzerland": "Round of 16",
     "South Korea": "Round of 16",
-
-    # Group-stage exits
     "Qatar": "Group Stage",
     "Ecuador": "Group Stage",
     "Wales": "Group Stage",
@@ -186,7 +179,7 @@ def calculate_xt(events):
         events["type"].isin(["Pass", "Carry"])
     ].copy()
 
-    # Choose the appropriate ending location for each event
+    
     events["end_location"] = [
         carry_end if event_type == "Carry" else pass_end
         for event_type, pass_end, carry_end in zip(
@@ -196,7 +189,6 @@ def calculate_xt(events):
         )
     ]
 
-    # Remove events without usable start or end coordinates
     events = events.dropna(
         subset=["location", "end_location"]
     ).copy()
@@ -210,13 +202,12 @@ def calculate_xt(events):
         )
     ].copy()
 
-    # Extract x and y coordinates
     events["x"] = events["location"].apply(lambda loc: loc[0])
     events["y"] = events["location"].apply(lambda loc: loc[1])
     events["end_x"] = events["end_location"].apply(lambda loc: loc[0])
     events["end_y"] = events["end_location"].apply(lambda loc: loc[1])
 
-    # Assign starting and ending locations to grid cells
+
     events["start_x_bin"] = np.floor(
         events["x"] / 120 * xT_cols
     ).clip(0, xT_cols - 1).astype(int)
@@ -254,18 +245,17 @@ def calculate_xt(events):
 def calculate_momentum(events, home_team, away_team, window_size=4, decay_rate=0.25):
     xt_events = calculate_xt(events).copy()
 
-    # Keep positive xT contributions, matching the original
-    # momentum approach we are adapting.
+
     xt_events["positive_xT"] = xt_events["xT"].clip(0, 0.1)
 
-    # Find each team's maximum xT contribution per minute.
+    
     minute_xt = (
         xt_events.groupby(["team", "minute"])["positive_xT"]
         .max()
         .reset_index()
     )
 
-    # Include every minute so gaps in activity are represented.
+
     minutes = np.arange(
         int(events["minute"].min()),
         int(events["minute"].max()) + 1
@@ -410,7 +400,7 @@ def plot_xt_momentum(events, home_team, away_team):
         alpha=0.7, edgecolor="white", boxstyle="round"
     ))
 
-    # Exclude penalty-shootout period 5 from goal annotations
+
     goals = events[
         (events["type"] == "Shot")
         & (events["shot_outcome"] == "Goal")
@@ -482,14 +472,13 @@ def plot_cumulative_xg(events, home_team, away_team):
     ax.set_facecolor("white")
 
     
-    # One cumulative xG value per minute for each team.
+
     for team in [home_team, away_team]:
         team_shots = shots[shots["team"] == team].copy()
 
-        # Sum xG from shots in each minute.
+
         xg_by_minute = team_shots.groupby("minute")["xG"].sum()
 
-        # Create a complete minute-by-minute timeline.
         minute_range = range(0, max_minute + 1)
 
         cumulative_xg = (
@@ -557,11 +546,10 @@ def plot_shot_map(events, home_team, away_team):
     shots["x"] = shots["location"].apply(lambda loc: loc[0])
     shots["y"] = shots["location"].apply(lambda loc: loc[1])
 
-    # Team colors
+
     home_color = "#DA291C"
     away_color = "#0053A0"
 
-    # Mirror away shots so both teams attack toward the right.
     shots["plot_x"] = shots["x"]
     shots["plot_y"] = shots["y"]
 
@@ -579,7 +567,7 @@ def plot_shot_map(events, home_team, away_team):
     fig, ax = pitch.draw(figsize=(10, 7))
     fig.set_facecolor("white")
 
-    # Circle size increases with xG.
+
     shots["marker_size"] = 70 + shots["xG"].clip(0, 1) * 900
 
     for team, color in [
@@ -600,7 +588,7 @@ def plot_shot_map(events, home_team, away_team):
             zorder=3
         )
 
-        # Overlay a star on goals so they stand out from other shots.
+
         goals = team_shots[
             team_shots["shot_outcome"] == "Goal"
         ]
@@ -618,7 +606,7 @@ def plot_shot_map(events, home_team, away_team):
                 zorder=5
             )
 
-    # Legend: team colors, goal marker, and xG size scale.
+
     legend_handles = [
         Line2D(
             [0], [0], marker="o", linestyle="None",
@@ -668,17 +656,16 @@ def plot_shot_map(events, home_team, away_team):
     return fig
 
 def plot_player_pass_map(events, team_color):
-    # Keep only pass events.
     passes = events[
         events["type"] == "Pass"
     ].copy()
 
-    # Remove missing locations.
+
     passes = passes.dropna(
         subset=["location", "pass_end_location"]
     )
 
-    # Keep valid coordinate pairs.
+
     passes = passes[
         passes["location"].apply(
             lambda loc: isinstance(loc, (list, tuple, np.ndarray))
@@ -694,7 +681,7 @@ def plot_player_pass_map(events, team_color):
     if passes.empty:
         return None
 
-    # Create pitch.
+
     pitch = Pitch(
         pitch_type="statsbomb",
         line_color="#444444",
@@ -703,7 +690,7 @@ def plot_player_pass_map(events, team_color):
 
     fig, ax = pitch.draw(figsize=(10, 7))
 
-    # Plot passes as thin, transparent arrows.
+
     for _, row in passes.iterrows():
         start_x, start_y = row["location"][:2]
         end_x, end_y = row["pass_end_location"][:2]
@@ -725,7 +712,7 @@ def plot_player_pass_map(events, team_color):
     return fig
 
 def plot_player_heat_map(events):
-    # Keep events with valid location coordinates
+
     events = events.dropna(subset=["location"]).copy()
 
     events = events[
@@ -738,11 +725,11 @@ def plot_player_heat_map(events):
     if events.empty:
         return None
 
-    # Extract x and y coordinates
+
     x = events["location"].apply(lambda loc: loc[0]).to_numpy(dtype=float)
     y = events["location"].apply(lambda loc: loc[1]).to_numpy(dtype=float)
 
-    # Remove invalid coordinates
+
     valid = (
         np.isfinite(x) & np.isfinite(y)
         & (x >= 0) & (x <= 120)
@@ -755,19 +742,17 @@ def plot_player_heat_map(events):
     if len(x) == 0:
         return None
 
-    # Create a 2D event density grid
+    
     heatmap, xedges, yedges = np.histogram2d(
         x,
         y,
         bins=[40, 27],
         range=[[0, 120], [0, 80]]
     )
-
-    # Apply Gaussian smoothing
     heatmap = gaussian_filter(heatmap, sigma=2)
 
 
-    # Draw the pitch
+
     pitch = Pitch(
         pitch_type="statsbomb",
         line_color="#444444",
@@ -776,7 +761,7 @@ def plot_player_heat_map(events):
 
     fig, ax = pitch.draw(figsize=(10, 7))
 
-    # Overlay the smoothed heat map
+
     ax.imshow(
         heatmap.T,
         extent=[0, 120, 0, 80],
@@ -787,7 +772,7 @@ def plot_player_heat_map(events):
         interpolation="bilinear"
     )
 
-    # Attacking direction label
+
     ax.text(
         0.5, 1.12,
         "ATTACKING DIRECTION",
@@ -799,7 +784,7 @@ def plot_player_heat_map(events):
         color="black"
     )
 
-    # Centered arrow pointing right
+
     ax.annotate(
         "",
         xy=(0.58, 1.06),
@@ -817,9 +802,7 @@ def plot_player_heat_map(events):
 
 
 def plot_player_shot_map(events):
-    # Keep only shot events
     shots = events[events["type"] == "Shot"].copy()
-
     shots = shots.dropna(subset=["location"])
 
     shots = shots[
@@ -832,18 +815,18 @@ def plot_player_shot_map(events):
     if shots.empty:
         return None
 
-    # Extract shot coordinates
+
     x = shots["location"].apply(lambda loc: loc[0]).to_numpy(dtype=float)
     y = shots["location"].apply(lambda loc: loc[1]).to_numpy(dtype=float)
 
-    # Extract xG and shot outcomes
+
     xg = pd.to_numeric(
         shots["shot_statsbomb_xg"], errors="coerce"
     ).fillna(0).to_numpy()
 
     outcomes = shots["shot_outcome"].fillna("Unknown")
 
-    # Draw full pitch
+
     pitch = Pitch(
         pitch_type="statsbomb",
         line_color="#444444",
@@ -852,7 +835,7 @@ def plot_player_shot_map(events):
 
     fig, ax = pitch.draw(figsize=(10, 7))
 
-    # Shot outcome colors
+
     outcome_colors = {
         "Goal": "#2E8B57",
         "Saved": "#2878B5",
@@ -866,7 +849,6 @@ def plot_player_shot_map(events):
         "Unknown": "#888888"
     }
 
-    # Plot shots individually
     for outcome, color in outcome_colors.items():
         mask = outcomes == outcome
 
@@ -885,7 +867,7 @@ def plot_player_shot_map(events):
             zorder=3
         )
 
-    # Legend
+
     ax.legend(
         loc="upper center",
         bbox_to_anchor=(0.5, -0.05),
@@ -923,7 +905,6 @@ def draw_goal(ax):
 def plot_penalty_visual(data, home_team, away_team, penalty_type):
     data = data.copy()
 
-    # Parse shot-end coordinates: [x, y, z].
     data["end_location"] = data["shot_end_location"].apply(
         parse_location
     )
@@ -943,7 +924,7 @@ def plot_penalty_visual(data, home_team, away_team, penalty_type):
     data["end_y"] = data["end_location"].apply(lambda loc: loc[1])
     data["end_z"] = data["end_location"].apply(lambda loc: loc[2])
 
-    # Order attempts separately for each team.
+
     data = data.sort_values("index").copy()
     data["order"] = data.groupby("team").cumcount() + 1
 
@@ -953,7 +934,7 @@ def plot_penalty_visual(data, home_team, away_team, penalty_type):
 
     draw_goal(ax)
 
-    # Distinguish outcomes by marker shape.
+
     outcome_markers = {
         "Goal": "o",
         "Saved": "X",
@@ -989,7 +970,7 @@ def plot_penalty_visual(data, home_team, away_team, penalty_type):
                 zorder=2,
             )
 
-            # Shootouts show attempt order; in-game penalties show minute.
+
             for _, row in group.iterrows():
                 if penalty_type == "Shootout":
                     label = str(row["order"])
@@ -1024,7 +1005,7 @@ def plot_penalty_visual(data, home_team, away_team, penalty_type):
         fontweight="bold",
     )
 
-    # Outcome legend.
+
     legend_items = [
         Line2D(
             [0], [0],
@@ -1054,12 +1035,12 @@ def plot_penalty_visual(data, home_team, away_team, penalty_type):
 
 
 def plot_goalkeeper_shots_faced(events):
-    # Keep only shots.
+
     shots = events[
         events["type"] == "Shot"
     ].copy()
 
-    # Parse shot-end coordinates.
+
     shots["end_location"] = shots["shot_end_location"].apply(
         parse_location
     )
@@ -1068,7 +1049,7 @@ def plot_goalkeeper_shots_faced(events):
         subset=["end_location"]
     ).copy()
 
-    # Keep valid goalmouth coordinates.
+
     shots = shots[
         shots["end_location"].apply(
             lambda loc: isinstance(loc, (list, tuple, np.ndarray))
@@ -1079,7 +1060,7 @@ def plot_goalkeeper_shots_faced(events):
     if shots.empty:
         return None
 
-    # Extract goalmouth coordinates.
+
     shots["end_y"] = shots["end_location"].apply(
         lambda loc: loc[1]
     )
@@ -1090,7 +1071,7 @@ def plot_goalkeeper_shots_faced(events):
 
     outcomes = shots["shot_outcome"].fillna("Unknown")
 
-    # Create figure.
+
     fig, ax = plt.subplots(figsize=(9, 4.5))
 
     fig.patch.set_facecolor("white")
@@ -1098,7 +1079,7 @@ def plot_goalkeeper_shots_faced(events):
 
     draw_goal(ax)
 
-    # Shot outcome colors.
+
     outcome_colors = {
         "Goal": "#2E8B57",
         "Saved": "#2878B5",
@@ -1112,7 +1093,7 @@ def plot_goalkeeper_shots_faced(events):
         "Unknown": "#888888"
     }
 
-    # Plot shots individually.
+
     for outcome, color in outcome_colors.items():
         mask = outcomes == outcome
 
@@ -1480,7 +1461,7 @@ app_ui = ui.page_fluid(
 
             ui.output_ui("match_header"),
             ui.navset_tab(
-                # Team Stats tab
+                
                 ui.nav_panel(
                     "Team Stats",
 
@@ -1496,7 +1477,7 @@ app_ui = ui.page_fluid(
                             """
                         ),
 
-                        # Attacking panel
+                       
                         ui.div(
                             ui.h3("Attacking", class_="stat-category-title"),
                             ui.output_ui("xg_comparison"),
@@ -1508,7 +1489,7 @@ app_ui = ui.page_fluid(
                             class_="stat-category"
                         ),
 
-                        # Ball Progression panel
+                       
                         ui.div(
                             ui.h3("Ball Progression", class_="stat-category-title"),
                             ui.output_ui("pass_completion_comparison"),
@@ -1516,7 +1497,7 @@ app_ui = ui.page_fluid(
                             class_="stat-category"
                         ),
 
-                        # Defending panel
+                        
                         ui.div(
                             ui.h3("Defending", class_="stat-category-title"),
                             ui.output_ui("tackles_comparison"),
@@ -1528,7 +1509,7 @@ app_ui = ui.page_fluid(
                             class_="stat-category"
                         ),
 
-                        # Discipline panel
+                      
                         ui.div(
                             ui.h3("Discipline", class_="stat-category-title"),
                             ui.output_ui("fouls_comparison"),
@@ -1541,7 +1522,7 @@ app_ui = ui.page_fluid(
                     )
                 ),
 
-                # Lineups tab — content comes next
+               
                 ui.nav_panel(
                     "Lineups",
                     ui.div(
@@ -1649,7 +1630,7 @@ app_ui = ui.page_fluid(
             "Player Analysis",
 
 
-            # Shared player selection
+      
             ui.div(
                 ui.div(
                     ui.input_select(
@@ -1670,13 +1651,10 @@ app_ui = ui.page_fluid(
             ui.output_ui("player_header"),
             ui.output_ui("player_summary"),
 
-            # Player analysis tabs
+            
             ui.navset_tab(
                 ui.nav_panel(
-                    "Player Overview",
-
-                    # Existing player header and summary
-                
+                    "Player Overview",    
 
                     ui.h2(
                         "Tournament Statistics",
@@ -1907,7 +1885,7 @@ def server(input, output, session):
             .drop_duplicates()
         )
 
-        # Map the player coming OFF
+
         off_mapping = mapping.rename(
             columns={
                 "player": "statsbomb_off",
@@ -1922,7 +1900,7 @@ def server(input, output, session):
             how="left",
         )
 
-        # Map the player coming ON
+
         on_mapping = mapping.rename(
             columns={
                 "player": "statsbomb_on",
@@ -2040,7 +2018,7 @@ def server(input, output, session):
             stats['Player'] == statsbomb_name
         ]
 
-        # Remove columns that identify the player or individual match.
+
         excluded_columns = [
             'Unnamed: 0', 'Player', 'Position', 'Team', 'game_id'
         ]
@@ -2050,11 +2028,11 @@ def server(input, output, session):
             if col not in excluded_columns
         ]
 
-        # Sum cumulative counting statistics.
+
         totals = player_stats[stat_columns].sum().to_frame().T
 
 
-        # Calculate tournament-wide pass completion percentage.
+
         if 'Pass Completion %' in totals.columns:
             total_passes = player_stats['Passes'].sum()
 
@@ -2081,7 +2059,7 @@ def server(input, output, session):
 
         statsbomb_name = player['statsbomb_player']
 
-        # Select dataset and statistics based on player position/category.
+
         if player['position'] == 'GK':
             stats = keeper_stats
             stat_columns = [
@@ -2124,12 +2102,11 @@ def server(input, output, session):
                     'Penalty Conceded'
                 ]
 
-        # Filter selected player.
         player_games = stats[
             stats['Player'] == statsbomb_name
         ].copy()
 
-        # Join schedule information.
+
         game_log = player_games.merge(
             schedule,
             left_on='game_id',
@@ -2137,7 +2114,6 @@ def server(input, output, session):
             how='left'
         )
 
-        # Determine opponent and result from player's perspective.
         def match_details(row):
             if row['Team'] == row['home_team']:
                 opponent = row['away_team']
@@ -2166,16 +2142,12 @@ def server(input, output, session):
         details = game_log.apply(match_details, axis=1)
         game_log = pd.concat([game_log, details], axis=1)
 
-        # Convert date to datetime.
+
         game_log['match_date'] = pd.to_datetime(game_log['match_date'])
-
-        # Sort chronologically before formatting.
         game_log = game_log.sort_values('match_date')
-
-        # Format date for display.
         game_log['Date'] = game_log['match_date'].dt.strftime('%b %d, %Y')
 
-        # Select displayed columns.
+
         game_log = game_log[
             ['Date', 'Opponent', 'Venue', 'Result'] + stat_columns
         ]
@@ -2542,7 +2514,7 @@ def server(input, output, session):
             away_team: lineup["away_formation"]
         }
 
-        # Draw the soccer pitch
+       
         pitch = Pitch(
             pitch_color="grass",
             line_color="White",
@@ -2552,13 +2524,13 @@ def server(input, output, session):
         fig, ax = pitch.draw(figsize=(12, 7))
         fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
 
-        # Add each player's vertical ordering
+        
         players = starters.copy()
         players["pitch_order"] = players["position_id"].map(
             pitch_order
         )
 
-        # Draw both teams
+        
         for team in [home_team, away_team]:
             formation = formations[team]
             formation_lines = list(formation)
@@ -2569,7 +2541,7 @@ def server(input, output, session):
                 .reset_index(drop=True)
             )
 
-            # Separate goalkeeper from outfield players
+           
             goalkeeper = team_players[
                 team_players["position_id"] == 1
             ]
@@ -2584,7 +2556,7 @@ def server(input, output, session):
             is_home = team == home_team
             color = team_colors.get(team, "#56042C")
 
-            # Goalkeeper
+            
             gk_x = 8 if is_home else 112
             gk_jersey = goalkeeper.iloc[0]["jersey_number"]
 
@@ -2606,7 +2578,7 @@ def server(input, output, session):
                 zorder=4
             )
 
-            # Select horizontal coordinates for this formation
+            
             x_coordinates = xCords.get(
                 str(len(formation_lines))
             )
@@ -2614,7 +2586,7 @@ def server(input, output, session):
             if x_coordinates is None:
                 continue
 
-            # Plot each outfield line
+            
             for index, line_size in enumerate(formation_lines):
                 width = int(line_size)
 
@@ -2624,7 +2596,7 @@ def server(input, output, session):
                 if y_coordinates is None:
                     continue
 
-                # Take the players for this line and order them
+               
                 line_players = (
                     outfield.iloc[:width]
                     .sort_values("pitch_order")
@@ -2644,7 +2616,7 @@ def server(input, output, session):
                     x = x_coordinates[index]
                     y = y_coordinates[j]
 
-                    # Mirror the away team across the pitch
+                    
                     if not is_home:
                         x = 120 - x
                         y = 80 - y
@@ -2734,7 +2706,7 @@ def server(input, output, session):
                 subs["team"] == team
             ].copy()
 
-            # Show a message when no substitutions occurred
+           
             if team_subs.empty:
                 return ui.div(
                     ui.h4("Substitutions"),
@@ -2744,7 +2716,7 @@ def server(input, output, session):
                     )
                 )
 
-            # Use the full roster to look up jersey numbers
+            
             roster = rosters_df[
                 rosters_df["Team"] == team
             ]
@@ -2759,7 +2731,7 @@ def server(input, output, session):
                 off_name = sub["player_off_name"]
                 on_name = sub["player_on_name"]
 
-                # Fall back to the original event name if unmapped
+                
                 if pd.isna(off_name):
                     off_name = sub["player"]
 
@@ -2772,7 +2744,6 @@ def server(input, output, session):
 
                 items.append(
                     ui.div(
-                        # Player coming off
                         ui.div(
                             ui.div(
                                 str(off_number),
@@ -2799,8 +2770,6 @@ def server(input, output, session):
                                 "gap: 8px; flex: 1; min-width: 0;"
                             )
                         ),
-
-                        # Substitution minute
                         ui.div(
                             f"{minute}′",
                             style=(
@@ -2808,8 +2777,6 @@ def server(input, output, session):
                                 "white-space: nowrap;"
                             )
                         ),
-
-                        # Player coming on
                         ui.div(
                             ui.div(
                                 str(on_number),
@@ -2858,7 +2825,6 @@ def server(input, output, session):
             'style="width:100%; max-width:1000px; '
             'display:block; margin:auto;">'
         )
-        # Team header styling
         home_color = team_colors.get(home_team, "#56042C")
         away_color = team_colors.get(away_team, "#56042C")
 
@@ -2871,7 +2837,6 @@ def server(input, output, session):
         )
 
         team_header = ui.div(
-            # Home team
             ui.div(
                 ui.div(
                     home_team,
@@ -2891,8 +2856,6 @@ def server(input, output, session):
                 ),
                 style="flex: 1; text-align: left;"
             ),
-
-            # Center label
             ui.div(
                 "VS",
                 style=(
@@ -2902,8 +2865,6 @@ def server(input, output, session):
                     "letter-spacing: 2px;"
                 )
             ),
-
-            # Away team
             ui.div(
                 ui.div(
                     away_team,
@@ -2940,8 +2901,6 @@ def server(input, output, session):
         return ui.div(
             team_header,
             image,
-
-            # Starting XI lists
             ui.div(
                 ui.div(
                     ui.h4("Starting XI"),
@@ -2959,7 +2918,7 @@ def server(input, output, session):
                 )
             ),
 
-            # Bench / Non-starters
+
             ui.div(
                 ui.div(
                     create_substitution_list(home_team)
@@ -3249,7 +3208,6 @@ def server(input, output, session):
         if match_penalties.empty:
             return ui.p("No penalties to display.")
 
-        # Preserve the actual event order.
         match_penalties = match_penalties.sort_values("index").copy()
 
         if selected_type == "Shootout":
@@ -3295,7 +3253,7 @@ def server(input, output, session):
             )
         ]
 
-        # Render a clean HTML table.
+
         return ui.HTML(
             f"""
             <div style="width:100%; overflow-x:auto; margin-top:12px;">
@@ -3430,12 +3388,12 @@ def server(input, output, session):
         statsbomb_name = player["statsbomb_player"]
         goalkeeper_team = player["team"]
 
-        # Find matches in which the goalkeeper appeared.
+
         goalkeeper_matches = keeper_stats[
             keeper_stats["Player"] == statsbomb_name
         ]["game_id"].unique()
 
-        # Get the opponents in those matches.
+
         match_teams = schedule[
             schedule["match_id"].isin(goalkeeper_matches)
         ][["match_id", "home_team", "away_team"]].copy()
@@ -3446,7 +3404,7 @@ def server(input, output, session):
             match_teams["home_team"]
         )
 
-        # Identify shots taken by those opponents.
+
         opponent_shots = visual_data.merge(
             match_teams[["match_id", "opponent"]],
             on="match_id",
@@ -3537,7 +3495,7 @@ def server(input, output, session):
             "#56042C"
         )
 
-        # Build table headers.
+
         headers = ui.tags.tr(
             *[
                 ui.tags.th(col)
@@ -3545,7 +3503,7 @@ def server(input, output, session):
             ]
         )
 
-        # Build table rows.
+
         rows = []
 
         for _, row in game_log.iterrows():
@@ -3588,7 +3546,7 @@ def server(input, output, session):
             visual_data['player'] == statsbomb_name
         ].copy()
 
-        # Create heat map figure.
+
         fig = plot_player_heat_map(player_events)
         if fig is None:
             return ui.p("No event locations available for this player.")
@@ -3652,13 +3610,12 @@ def server(input, output, session):
             (visual_data["period"] != 5)
         ]
 
-        # Regular goals
         goals = match_events[
             (match_events["type"] == "Shot") &
             (match_events["shot_outcome"] == "Goal")
         ]
 
-        # Own goals: use the team that benefited from the own goal
+
         own_goals = match_events[
             match_events["type"] == "Own Goal Against"
         ]
