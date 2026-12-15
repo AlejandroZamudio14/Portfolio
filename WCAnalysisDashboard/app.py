@@ -25,7 +25,7 @@ from io import BytesIO
 schedule = pd.read_csv("Data/2022WorldCup_Schedule.csv")
 team_stats = pd.read_csv("Data/TeamStats_WC2022.csv")
 team_cols = pd.read_csv("Data/soccer_national_team_primary_colors.csv")
-starters_df = pd.read_csv("Data/2022WorldCup_Starters.csv", encoding="utf-8-sig")
+starters_df = pd.read_csv("Data/2022WorldCup_Starters.csv", encoding = "utf-8-sig")
 sub_entries = pd.read_csv("Data/2022WorldCup_SubEntry.csv")
 rosters_df = pd.read_csv("Data/2022WorldCup_FullRosters.csv")
 player_mapping_df = pd.read_csv("Data/PlayerMapping_WC2022.csv")
@@ -37,7 +37,7 @@ keeper_stats = pd.read_csv("Data/2022WorldCup_KeeperData.csv")
 visual_data = pd.read_csv("Data/2022WorldCup_VisualizationData.csv")
 penalty_data = pd.read_csv("Data/2022WorldCup_PenaltyData.csv")
 similar_performances_df = pd.read_csv("Data/2022WorldCup_KNN_Players.csv")
-xT_grid = pd.read_csv("Data/xT_Grid_Values.csv", header=None, skiprows=1).to_numpy()
+xT_grid = pd.read_csv("Data/xT_Grid_Values.csv", header = None, skiprows = 1).to_numpy()
 xT_rows, xT_cols = xT_grid.shape
 
 
@@ -934,7 +934,7 @@ app_ui = ui.page_fluid(
 
             .stat-category {
                 background-color: #F7F5F6;
-                border: 1px solid #E5DDE1;
+                border: 1px solid #333333;
                 border-radius: 16px;
                 padding: 24px;
                 margin-bottom: 24px;
@@ -1049,21 +1049,21 @@ app_ui = ui.page_fluid(
                 margin: 0 auto;
                 overflow-x: auto;
                 box-sizing: border-box;
-                padding: 8px 0;
+                padding: 0;
+                border: 2px solid #333333;
+                border-radius: 10px
             }
 
             .tournament-stats-table {
                 width: 100%;
-                border-collapse: separate;
+                border-collapse: collapse;
                 border-spacing: 0;
                 table-layout: auto;
                 white-space: nowrap;
                 text-align: center;
                 background: white;
-                border: 1px solid #E5E7EB;
                 border-radius: 10px;
                 overflow: hidden;
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
             }
 
             .tournament-stats-table th {
@@ -1073,7 +1073,7 @@ app_ui = ui.page_fluid(
                 font-weight: 600;
                 letter-spacing: 0.3px;
                 padding: 15px 18px;
-                border-bottom: 3px solid var(--team-color);
+                border: 1px solid #DDDDDD;
             }
 
             .tournament-stats-table td {
@@ -1081,12 +1081,9 @@ app_ui = ui.page_fluid(
                 font-size: 15px;
                 font-weight: 500;
                 color: #333333;
-                border-bottom: 1px solid #EEEEEE;
+                border: 1px solid #DDDDDD;
             }
 
-            .tournament-stats-table tbody tr:last-child td {
-                border-bottom: none;
-            }
 
             .tournament-stats-table tbody tr:hover {
                 background-color: color-mix(in srgb, var(--team-color) 10%, white);
@@ -1111,13 +1108,13 @@ app_ui = ui.page_fluid(
 
             .match-log-table {
                 width: 100%;
-                border-collapse: separate;
+                border-collapse: collapse;
                 border-spacing: 0;
                 table-layout: auto;
                 white-space: nowrap;
                 text-align: center;
                 background: white;
-                border: 1px solid #E5E7EB;
+                border: 2px solid #333333;
                 border-radius: 10px;
                 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
             }
@@ -1129,7 +1126,7 @@ app_ui = ui.page_fluid(
                 font-weight: 600;
                 letter-spacing: 0.3px;
                 padding: 15px 18px;
-                border-bottom: 3px solid var(--team-color);
+                border: 1px solid #DDDDDD;
             }
 
             .match-log-table td {
@@ -1137,11 +1134,7 @@ app_ui = ui.page_fluid(
                 font-size: 14px;
                 font-weight: 500;
                 color: #333333;
-                border-bottom: 1px solid #EEEEEE;
-            }
-
-            .match-log-table tbody tr:last-child td {
-                border-bottom: none;
+                border: 1px solid #DDDDDD;
             }
 
             .match-log-table tbody tr:nth-child(even) {
@@ -1163,13 +1156,13 @@ app_ui = ui.page_fluid(
 
             .match-player-table {
                 width: 100%;
-                border-collapse: separate;
+                border-collapse: collapse;
                 border-spacing: 0;
                 table-layout: auto;
                 white-space: nowrap;
                 text-align: center;
                 background: white;
-                border: 1px solid #E5E7EB;
+                border: 2px solid #333333;
                 border-radius: 10px;
                 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
             }
@@ -1179,9 +1172,10 @@ app_ui = ui.page_fluid(
                 color: white;
                 font-size: 13px;
                 font-weight: 600;
+                border: 1px solid #333333;
                 letter-spacing: 0.3px;
                 padding: 15px 18px;
-                border-bottom: 3px solid var(--team-color);
+                border: 1px solid #DDDDDD;
             }
 
             .match-player-table td {
@@ -1189,7 +1183,7 @@ app_ui = ui.page_fluid(
                 font-size: 14px;
                 font-weight: 500;
                 color: #333333;
-                border-bottom: 1px solid #EEEEEE;
+                border: 1px solid #DDDDDD;
             }
 
             .match-player-table tbody tr:last-child td {
@@ -1207,7 +1201,17 @@ app_ui = ui.page_fluid(
             
         """)
     ),
-    ui.h1("2022 World Cup Dashboard"),
+    ui.h1(
+        "2022 World Cup Dashboard",
+        style = """
+            background-color: #56042C;
+            padding: 20px 25px;
+            color: white;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px solid black;
+        """
+    ),
 
     ui.navset_tab(
 
@@ -1294,7 +1298,13 @@ app_ui = ui.page_fluid(
                     ui.div(
                         ui.h2(
                             "Lineups",
-                            style="color: #56042C; text-align: center;"
+                            style="""
+                                color: #56042C;
+                                font-size: 26px;
+                                font-weight: 700;
+                                margin-bottom: 24px;
+                                text-align: center;
+                            """
                         ),
                         ui.output_ui("lineup_pitch"),
                         class_="team-stats-container"
@@ -1306,12 +1316,18 @@ app_ui = ui.page_fluid(
                     ui.div(
                         ui.h2(
                             "Outfield Player Stats",
-                            style="color: #56042C; text-align: center;"
+                            style="""
+                                color: #56042C;
+                                font-size: 26px;
+                                font-weight: 700;
+                                margin-bottom: 24px;
+                                text-align: center;
+                            """
                         ),
                         ui.div(
                             ui.input_radio_buttons(
                                 "player_stats_type",
-                                "Stat Category",
+                                "",
                                 choices={
                                     "Standard": "Standard",
                                     "Attacking": "Attacking",
@@ -1338,7 +1354,13 @@ app_ui = ui.page_fluid(
                     ui.div(
                         ui.h2(
                             "Goalkeeper Stats",
-                            style="color: #56042C; text-align: center; margin-top: 30px;"
+                            style="""
+                                color: #56042C;
+                                font-size: 26px;
+                                font-weight: 700;
+                                margin-bottom: 24px;
+                                text-align: center;
+                            """
                         ),
                         ui.div(
                             ui.input_select(
@@ -1422,28 +1444,34 @@ app_ui = ui.page_fluid(
         
                     ui.h2(
                         "Tournament Statistics",
-                        style="color: #56042C; text-align: center; margin-top: 30px;"
+                        style="""
+                            color: #56042C; 
+                            text-align: center; 
+                            margin-top: 30px;
+                            font-weight: 700;
+                        """
                     ),
                     ui.output_ui("player_category_selector"),
                     ui.div(
                         ui.div(
                             ui.output_ui("player_tournament_table"),
-                            class_="player-tournament-grid"
                         ),
-                        class_="player-tournament-table-container"
                     ),
 
                     ui.h2(
                         "Match-by-Match Performance",
-                        style="color: #56042C; text-align: center; margin-top: 40px;"
+                        style="""
+                            color: #56042C; 
+                            text-align: center; 
+                            margin-top: 30px;
+                            font-weight: 700;
+                        """
                     ),
 
                     ui.div(
                         ui.div(
                             ui.output_ui("player_match_log"),
-                            class_="player-match-grid"
                         ),
-                        class_="player-match-log-container"
                     ),
                 ),
 
@@ -2736,7 +2764,7 @@ def server(input, output, session):
         if team_filter != "All Teams":
             df = df[df["Team"] == team_filter]
 
-        df = df[columns].sort_values(["Team", "Position", "Player"])
+        df = df[columns].sort_values(["Team", "Minutes", "Player"], ascending = [True, False, True])
 
         if df.empty:
             return ui.p("No player statistics available.")
@@ -3748,7 +3776,7 @@ def server(input, output, session):
         return ui.div(
             ui.input_radio_buttons(
                 "player_tournament_type",
-                "Stat Category",
+                "",
                 choices={
                     "Standard": "Standard",
                     "Attacking": "Attacking",
